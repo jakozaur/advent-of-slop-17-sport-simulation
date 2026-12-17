@@ -1,0 +1,839 @@
+/* Halny: timing board plates over a screen printed dusk. One family, Barlow Condensed, as on a start bib. */
+:root {
+  --ink: #141b3c;
+  --ink-2: #232c5c;
+  --paper: #fff6e0;
+  --lilac: #aab6ec;
+  --gold: #ffd23f;
+  --teal: #19c3a6;
+  --coral: #ff6a4d;
+  --red: #e8243c;
+  --slant: 9px;
+  font-family: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', system-ui, sans-serif;
+  font-weight: 500;
+  color: var(--paper);
+  background: #1d2550;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+p,
+h1,
+dl,
+dd,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto auto auto;
+  justify-items: start;
+  gap: 6px;
+}
+
+/* Plates lean forward, like everything on this hill. */
+#plate,
+#wind,
+#chase,
+#prompt {
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+}
+
+#plate {
+  padding: 6px 26px 8px 12px;
+  border-left: 6px solid var(--gold);
+}
+
+h1 {
+  font: italic 800 2.1rem/0.95 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  letter-spacing: 0.01em;
+  color: var(--gold);
+}
+
+#hill-line {
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: pre;
+}
+
+#round-line {
+  font-size: 1rem;
+  color: var(--lilac);
+  line-height: 1.15;
+}
+
+#wind {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 6px 24px 6px 12px;
+  border-left: 6px solid var(--lilac);
+  font-size: 1.05rem;
+  line-height: 1.15;
+  min-width: 13.5rem;
+}
+
+#wind b {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#wind-arrow {
+  grid-row: 1 / span 2;
+  width: 50px;
+  height: 20px;
+  fill: var(--lilac);
+  transition: transform 0.25s;
+}
+
+/* The jumper flies to the right, so a headwind blows to the left. */
+#wind.head {
+  border-left-color: var(--teal);
+}
+#wind.head #wind-arrow {
+  fill: var(--teal);
+  transform: scaleX(-1);
+}
+#wind.tail {
+  border-left-color: var(--coral);
+}
+#wind.tail #wind-arrow {
+  fill: var(--coral);
+}
+
+#wind-comp {
+  grid-column: 2;
+  font-size: 0.95rem;
+  color: var(--lilac);
+}
+
+#chase {
+  max-width: min(100%, 30rem);
+  padding: 4px 22px 5px 12px;
+  border-left: 6px solid var(--teal);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+#chase:empty,
+#prompt:empty {
+  display: none;
+}
+
+/* Bottom left is the snow under the hill: nothing there to cover. The flags stand to the right. */
+#readout {
+  grid-row: 5;
+  justify-self: start;
+  text-align: left;
+  color: #fff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 6px var(--ink);
+  line-height: 1;
+}
+
+#big {
+  font: italic 800 clamp(3.2rem, 9vw, 5.2rem) / 0.9 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+#unit {
+  font: italic 800 1.7rem/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  margin-left: 6px;
+}
+
+#small {
+  font-size: 1.15rem;
+  font-weight: 700;
+  -webkit-text-stroke: 4px var(--ink);
+  font-variant-numeric: tabular-nums;
+  min-height: 1.2em;
+}
+
+#prompt {
+  grid-row: 6;
+  justify-self: center;
+  max-width: min(34rem, 100%);
+  padding: 8px 26px 9px 18px;
+  border-left: 6px solid var(--gold);
+  font-size: clamp(1.25rem, 3.4vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.12;
+  color: var(--gold);
+  text-wrap: balance;
+}
+
+#tools {
+  grid-row: 7;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: auto;
+  transition: opacity 0.2s;
+}
+
+/* Options are for the gate. Once the jumper is moving, the whole screen is the button. */
+#app:not([data-state='jump-gate']) #tools {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.group {
+  display: flex;
+  gap: 3px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  border-radius: 0;
+  touch-action: manipulation;
+}
+
+#tools button {
+  min-height: 44px;
+  padding: 4px 14px;
+  background: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 700;
+  border-bottom: 4px solid var(--ink-2);
+}
+
+#tools button[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--ink);
+  border-bottom-color: #c99a00;
+}
+
+#tools button:hover {
+  border-bottom-color: var(--gold);
+}
+
+button:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
+/* ---------- Cards ---------- */
+
+#card {
+  position: absolute;
+  right: max(20px, env(safe-area-inset-right));
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(27rem, 46vw);
+  max-height: calc(100% - 64px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--ink);
+  border-top: 8px solid var(--gold);
+  box-shadow: 10px 10px 0 rgba(20, 27, 60, 0.45);
+  padding: 14px 18px 16px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#card[hidden] {
+  display: none;
+}
+
+/* The head and the buttons stay put; only what is between them scrolls, with a cue while there is more. */
+#card > .head,
+#card > .actions {
+  flex: none;
+}
+
+#card > .body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cue {
+  position: sticky;
+  bottom: 0;
+  height: 0;
+  pointer-events: none;
+  display: none;
+}
+
+#card.more .cue {
+  display: block;
+}
+
+.cue::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 30px;
+  background: linear-gradient(rgba(20, 27, 60, 0), var(--ink) 85%);
+}
+
+.cue::after {
+  content: 'scroll for more';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 1px 8px 2px 20px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.head {
+  display: grid;
+  gap: 2px;
+}
+
+.dist {
+  font: italic 800 1.6rem/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  color: var(--gold);
+}
+
+.dist b {
+  font-size: 4.4rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.tag {
+  display: inline-block;
+  vertical-align: 0.9rem;
+  margin-left: 8px;
+  padding: 2px 12px 3px 8px;
+  background: var(--teal);
+  color: var(--ink);
+  font: 700 1rem/1.1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
+.tag.record {
+  background: var(--paper);
+}
+
+.tag.miss {
+  background: var(--coral);
+}
+
+.rank {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--lilac);
+}
+
+.place {
+  font: italic 800 2.5rem/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  color: var(--gold);
+}
+
+.judges {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+  perspective: 500px;
+}
+
+.judges li {
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  transform-origin: 50% 0;
+  animation: paddle 0.32s calc(0.35s + var(--i) * 0.17s) both cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.judges li.dropped {
+  animation:
+    paddle 0.32s calc(0.35s + var(--i) * 0.17s) both cubic-bezier(0.2, 1.3, 0.4, 1),
+    drop 0.3s 1.45s both;
+}
+
+@keyframes paddle {
+  from {
+    transform: rotateX(-92deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes drop {
+  to {
+    background: var(--ink-2);
+    color: var(--lilac);
+    text-decoration: line-through;
+  }
+}
+
+.sum {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) 1.25fr;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.sum div {
+  padding: 4px 6px 5px;
+  background: var(--ink-2);
+}
+
+.sum dt {
+  font-size: 0.9rem;
+  color: var(--lilac);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sum dt i {
+  font-style: normal;
+  display: block;
+  font-size: 0.82rem;
+  min-height: 1em;
+}
+
+.sum dd {
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.sum .total {
+  background: var(--gold);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sum .total dt {
+  color: var(--ink);
+  font-weight: 700;
+  white-space: normal;
+}
+
+.sum .total dt i {
+  display: inline;
+  font-weight: 500;
+}
+
+.sum .total dd {
+  font: italic 800 1.9rem/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+
+.coach {
+  margin-top: 12px;
+  display: grid;
+  gap: 7px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 4.6rem 1fr;
+  gap: 8px;
+  padding-left: 10px;
+  border-left: 5px solid var(--teal);
+}
+
+.row.fix {
+  border-left-color: var(--coral);
+}
+
+.row dt {
+  font-size: 1rem;
+  color: var(--lilac);
+  line-height: 1.3;
+}
+
+.row dd b {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.row dd span {
+  display: block;
+  font-size: 1.02rem;
+  line-height: 1.25;
+  color: #dfe5fb;
+}
+
+.shareline {
+  margin-top: 8px;
+  font-size: 0.98rem;
+  line-height: 1.25;
+  color: var(--lilac);
+  overflow-wrap: anywhere;
+}
+
+.shareline:empty {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding-top: 12px;
+}
+
+.actions button {
+  min-height: 46px;
+  padding: 6px 20px 7px 16px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  background: var(--ink-2);
+  clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+  padding-inline: 24px;
+}
+
+.actions button.primary {
+  flex: 1 1 auto;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 1.4rem;
+}
+
+.actions button:hover {
+  background: #33407f;
+}
+
+/* The way out of a cup is set apart from the way on, and asks twice. */
+.actions button.quiet {
+  font-size: 1.05rem;
+  color: var(--lilac);
+  padding-inline: 16px;
+}
+
+.actions button[data-armed='1'] {
+  background: var(--coral);
+  color: var(--ink);
+}
+
+.actions button.primary:hover {
+  background: #ffe072;
+}
+
+kbd {
+  font: 700 0.8rem/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  margin-left: 10px;
+  padding: 2px 6px 3px;
+  border: 1.5px solid currentColor;
+  opacity: 0.7;
+  vertical-align: 0.15em;
+}
+
+@media (hover: none) {
+  kbd {
+    display: none;
+  }
+}
+
+/* ---------- Final table ---------- */
+
+.final .body {
+  margin-top: 10px;
+}
+
+.hint {
+  margin-top: 6px;
+  font-size: 0.95rem;
+  color: var(--lilac);
+}
+
+tbody tr[data-id] {
+  cursor: pointer;
+}
+
+tbody abbr {
+  margin-left: 3px;
+  font-size: 0.85rem;
+  color: var(--coral);
+  text-decoration: none;
+}
+
+tr.me abbr {
+  color: var(--red);
+}
+
+tr.sheet td {
+  padding: 6px 8px 8px;
+  background: var(--ink-2);
+  text-align: left;
+  font-weight: 500;
+  font-size: 0.98rem;
+  line-height: 1.25;
+  white-space: normal;
+  color: #dfe5fb;
+}
+
+tr.sheet p + p {
+  margin-top: 5px;
+}
+
+tr.sheet b {
+  color: var(--paper);
+}
+
+tr.sheet s {
+  color: var(--lilac);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--lilac);
+  text-align: right;
+  padding: 2px 6px;
+}
+
+thead th:nth-child(2) {
+  text-align: left;
+}
+
+tbody td,
+tbody th {
+  padding: 2px 6px 3px;
+  text-align: right;
+  font-weight: 500;
+  border-top: 1px solid var(--ink-2);
+  white-space: nowrap;
+}
+
+tbody th {
+  text-align: left;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: min(11rem, 36vw);
+}
+
+tbody th i {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.85rem;
+  color: var(--lilac);
+  margin-left: 4px;
+}
+
+tbody td:first-child {
+  width: 2rem;
+  color: var(--lilac);
+}
+
+tbody td:last-child {
+  font-weight: 700;
+}
+
+tr.wait {
+  color: #7f8cc4;
+}
+
+tr.me th,
+tr.me td {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+tr.me th i,
+tr.me td:first-child {
+  color: var(--ink);
+}
+
+tr.in th,
+tr.in td {
+  animation: arrive 0.7s both;
+}
+
+@keyframes arrive {
+  from {
+    background: var(--teal);
+    color: var(--ink);
+  }
+}
+
+/* ---------- Narrow and short screens ---------- */
+
+/* On a wide screen the middle of the bottom edge is the landing slope and its flags: once the jumper is moving,
+   the prompt joins the readout over the snow on the left. */
+@media (orientation: landscape) {
+  #app:not([data-state='jump-gate']) #prompt {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 760px) {
+  /* The calendar badge spans the top of a phone: start below it. */
+  #hud {
+    padding-top: max(38px, calc(env(safe-area-inset-top) + 30px));
+  }
+  h1 {
+    font-size: 1.7rem;
+  }
+  #tools {
+    justify-self: center;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  #card {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    transform: none;
+    width: auto;
+    max-height: min(74%, 100% - 150px);
+    box-shadow: none;
+    padding: 10px 14px max(14px, env(safe-area-inset-bottom));
+  }
+  .dist b {
+    font-size: 3.6rem;
+  }
+  .sum {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .sum .total {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: baseline;
+  }
+}
+
+@media (max-height: 520px) {
+  #hud {
+    padding-top: max(34px, env(safe-area-inset-top));
+    gap: 4px;
+  }
+  h1 {
+    font-size: 1.4rem;
+  }
+  #plate {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding-block: 3px 4px;
+  }
+  #wind {
+    padding-block: 3px;
+  }
+  #wind b {
+    font-size: 1.2rem;
+  }
+  #big {
+    font-size: 2.8rem;
+  }
+  #prompt {
+    font-size: 1.15rem;
+    padding-block: 5px 6px;
+  }
+  #card {
+    top: 34px;
+    bottom: 6px;
+    transform: none;
+    width: min(27rem, 54vw);
+    max-height: none;
+    padding: 8px 14px 10px;
+    box-shadow: none;
+  }
+  .dist b {
+    font-size: 2.8rem;
+  }
+  .judges {
+    margin-top: 6px;
+  }
+  .judges li {
+    font-size: 1.35rem;
+  }
+  .coach {
+    margin-top: 8px;
+    gap: 5px;
+  }
+  .actions {
+    margin-top: 8px;
+  }
+  .actions button {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .judges li,
+  .judges li.dropped,
+  tr.in th,
+  tr.in td {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+  .judges li.dropped {
+    animation-delay: 0s, 0.02s;
+  }
+}
